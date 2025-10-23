@@ -1,5 +1,5 @@
 import { SECOND_USER_ID } from '.'
-import { ChannelType, Client, GatewayIntentBits, Guild, GuildMember, Message, PermissionFlagsBits, Role } from 'discord.js'
+import { ChannelType, Client, GatewayIntentBits, Guild, GuildMember, Message, PermissionFlagsBits, Role, ThreadMember } from 'discord.js'
 
 export const admin = new Client({
 	intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildPresences, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent]
@@ -390,6 +390,46 @@ async function threadChannelSendable(adminGuild: Guild, guild: Guild) {
 	}
 }
 
+async function threadMemberManageable(adminGuild: Guild, guild: Guild) {
+	const member = injectGuildMember(adminGuild)
+	const role = injectRole(member)
+	step(1, 'Give permissions to create text channel and thread channel')
+	await role.setPermissions([PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ViewChannel, PermissionFlagsBits.CreatePublicThreads, PermissionFlagsBits.SendMessagesInThreads])
+	step(2, 'Create text channel and thread channel')
+	const channel = await guild.channels.create({
+		type: ChannelType.GuildText,
+		name: 'discordjs-test'
+	})
+	const thread = await channel.threads.create({
+		type: ChannelType.PublicThread,
+		name: 'Thread Channel'
+	})
+	const userId = adminGuild.client.user.id
+	await thread.members.add(userId)
+	const threadMember = await thread.members.fetch(userId)
+	step(3, 'Leave the required permissions')
+	await role.setPermissions([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessagesInThreads])
+	step(4, 'Check manageable now')
+	if (threadMember.manageable) {
+		console.log('Step 4: There may be an error here')
+	}
+	step(5, 'Check manageable and manage if possible')
+	let removed = false
+	try {
+		if (threadMember.manageable) {
+			await threadMember.remove()
+			removed = true
+		}
+	} catch (err) {
+		console.log('Step 5 failed, threadMember in not manageable')
+		return err
+	} finally {
+		step(6, 'Clean after checking')
+		await role.setPermissions([])
+		await adminGuild.channels.delete(channel.id)
+	}
+}
+
 export type ChecksConst = Record<string, (adminGuild: Guild, guild: Guild) => Promise<any>>
 
 export const checks: ChecksConst = {
@@ -401,5 +441,6 @@ export const checks: ChecksConst = {
 	messagePinnable,
 	threadChannelEditable,
 	threadChannelJoinable,
-	threadChannelSendable
+	threadChannelSendable,
+	threadMemberManageable
 }
