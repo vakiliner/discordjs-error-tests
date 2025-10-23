@@ -5,13 +5,13 @@ import { admin, client, checks, ChecksConst } from './checks'
 
 // Your ID to use commands
 export const DEVELOPER_ID = ''
-// Your test account or bot, which should not have administrator permissions
+// Your test account or bot, which should not have administrator permissions and should be below the test bot
 export const SECOND_USER_ID = ''
-// Admin bot token, it must have administrator permissions
+// The admin bot token, which must have administrator permissions and be above all other members
 export const BOT_ADMIN_TOKEN = ''
 // The token of the test bot that will be tested
 // He shouldn't have all permissions, including basic ones!
-export const CLIENT_TOKEN = ''
+export const TEST_BOT_TOKEN = ''
 
 // #endregion
 
@@ -69,4 +69,4 @@ admin.on(Events.MessageCreate, async (message) => {
 })
 
 admin.login(BOT_ADMIN_TOKEN)
-client.login(CLIENT_TOKEN)
+client.login(TEST_BOT_TOKEN)
