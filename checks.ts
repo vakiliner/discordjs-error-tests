@@ -30,7 +30,7 @@ async function guildEmojiDeletable(adminGuild: Guild, guild: Guild) {
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	step(1, 'Give permissions to create emoji')
-	await role.setPermissions([PermissionFlagsBits.CreateGuildExpressions])
+	await role.setPermissions([PermissionFlagsBits.CreateGuildExpressions, PermissionFlagsBits.ManageGuildExpressions])
 	step(2, 'Сreate emoji')
 	const emoji = await guild.emojis.create({
 		name: 'discordjs',
