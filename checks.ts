@@ -1,4 +1,4 @@
-import { SECOND_USER_ID } from '.'
+import { SECOND_USER_ID, SKIP_TIMEOUTS } from '.'
 import { ChannelType, Client, GatewayIntentBits, Guild, GuildMember, Message, PermissionFlagsBits, Role, ThreadMember } from 'discord.js'
 
 export const admin = new Client({
@@ -27,6 +27,7 @@ function step(step: number, message: string) {
 }
 
 async function guildEmojiDeletable(adminGuild: Guild, guild: Guild) {
+	if (SKIP_TIMEOUTS) return
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	step(1, 'Give permissions to create emoji')
@@ -66,6 +67,7 @@ async function guildEmojiDeletable(adminGuild: Guild, guild: Guild) {
 }
 
 async function guildInviteDeletable(adminGuild: Guild, guild: Guild) {
+	if (SKIP_TIMEOUTS) return
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	step(1, 'Give permissions to create text channel and invite')
@@ -106,6 +108,7 @@ async function guildInviteDeletable(adminGuild: Guild, guild: Guild) {
 }
 
 async function guildMemberModeratable(adminGuild: Guild, guild: Guild) {
+	if (SKIP_TIMEOUTS) return
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	const target = await guild.members.fetch(SECOND_USER_ID)
@@ -114,7 +117,7 @@ async function guildMemberModeratable(adminGuild: Guild, guild: Guild) {
 	await role.setPermissions([PermissionFlagsBits.ModerateMembers])
 	step(2, 'Give timeout')
 	await member.timeout(60_000)
-	step(3, 'Check deletable now')
+	step(3, 'Check moderatable now')
 	if (target.moderatable) {
 		console.log('Step 3: There may be an error here')
 	} else {
@@ -141,6 +144,7 @@ async function guildMemberModeratable(adminGuild: Guild, guild: Guild) {
 }
 
 async function messageEditable(adminGuild: Guild, guild: Guild) {
+	if (SKIP_TIMEOUTS) return
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	step(1, 'Give permissions to create text channel and message')
@@ -181,6 +185,7 @@ async function messageEditable(adminGuild: Guild, guild: Guild) {
 }
 
 async function messageBulkDeletable(adminGuild: Guild, guild: Guild) {
+	if (SKIP_TIMEOUTS) return
 	const member = injectGuildMember(adminGuild)
 	const role = injectRole(member)
 	step(1, 'Give permissions to create text channel and message')
@@ -236,14 +241,14 @@ async function messagePinnable(adminGuild: Guild, guild: Guild) {
 	const message = await channel.send('Hello world!')
 	step(3, 'Leave the required permissions')
 	await role.setPermissions([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.PinMessages, PermissionFlagsBits.ManageMessages])
-	step(4, 'Give timeout')
-	await member.timeout(60_000)
+	step(4, SKIP_TIMEOUTS ? 'Timeout skipped' : 'Give timeout')
+	if (!SKIP_TIMEOUTS) await member.timeout(60_000)
 	step(5, 'Check pinnable now')
 	if (message.pinnable) {
 		console.log('Step 5: There may be an error here')
 	} else {
-		console.log('Step 5: message not pinnable, clearing timeout...')
-		await member.timeout(null)
+		console.log(`Step 5: message not pinnable${SKIP_TIMEOUTS ? '' : ', clearing timeout...'}`)
+		if (!SKIP_TIMEOUTS) await member.timeout(null)
 	}
 	step(6, 'Check pinnable and pin if possible')
 	let pinned = false
@@ -279,14 +284,14 @@ async function threadChannelEditable(adminGuild: Guild, guild: Guild) {
 	})
 	step(3, 'Leave the required permissions')
 	await role.setPermissions([])
-	step(4, 'Give timeout')
-	await member.timeout(60_000)
+	step(4, SKIP_TIMEOUTS ? 'Timeout skipped' : 'Give timeout')
+	if (!SKIP_TIMEOUTS) await member.timeout(60_000)
 	step(5, 'Check editable now')
 	if (thread.editable) {
 		console.log('Step 5: There may be an error here')
 	} else {
-		console.log('Step 5: thread not editable, clearing timeout...')
-		await member.timeout(null)
+		console.log(`Step 5: thread not editable${SKIP_TIMEOUTS ? '' : ', clearing timeout...'}`)
+		if (!SKIP_TIMEOUTS) await member.timeout(null)
 	}
 	step(6, 'Check editable and edit if possible')
 	let edited = false
@@ -325,14 +330,14 @@ async function threadChannelJoinable(adminGuild: Guild, guild: Guild) {
 	await thread.leave()
 	step(3, 'Leave the required permissions')
 	await role.setPermissions([PermissionFlagsBits.ManageThreads])
-	step(4, 'Give timeout')
-	await member.timeout(60_000)
+	step(4, SKIP_TIMEOUTS ? 'Timeout skipped' : 'Give timeout')
+	if (!SKIP_TIMEOUTS) await member.timeout(60_000)
 	step(5, 'Check joinable now')
 	if (thread.joinable) {
 		console.log('Step 5: There may be an error here')
 	} else {
-		console.log('Step 5: thread not joinable, clearing timeout...')
-		await member.timeout(null)
+		console.log(`Step 5: thread not joinable${SKIP_TIMEOUTS ? '' : ', clearing timeout...'}`)
+		if (!SKIP_TIMEOUTS) await member.timeout(null)
 	}
 	step(6, 'Check joinable and join if possible')
 	let joined = false

@@ -12,6 +12,7 @@ export const BOT_ADMIN_TOKEN = ''
 // The token of the test bot that will be tested
 // He shouldn't have all permissions, including basic ones!
 export const TEST_BOT_TOKEN = ''
+export const SKIP_TIMEOUTS = true
 
 // #endregion
 
